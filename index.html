@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -14,15 +13,8 @@
  --border:#34463a;--red:#dc7777;--yellow:#d7b86d;
 }
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,sans-serif;padding-bottom:95px
-}
-header{
- background:#19251d;padding:18px 16px;
- border-bottom:1px solid var(--border);
- position:sticky;top:0;z-index:5
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:95px}
+header{background:#19251d;padding:18px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
 .brand{font-size:22px;font-weight:bold;letter-spacing:1px}
 .brand span{color:var(--light)}
 header small{color:var(--muted)}
@@ -33,56 +25,33 @@ p{line-height:1.45}
 .muted{color:var(--muted);font-size:13px}
 .tag{color:var(--light);font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat,.card{
- background:var(--panel);border:1px solid var(--border);
- border-radius:13px;padding:15px;margin-bottom:12px
-}
+.stat,.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:12px}
 .stat strong{display:block;font-size:28px;color:var(--light);margin-top:8px}
-button{
- background:var(--green);color:white;border:0;border-radius:9px;
- padding:12px 15px;font-size:14px;font-weight:bold;cursor:pointer
-}
+button{background:var(--green);color:white;border:0;border-radius:9px;padding:12px 15px;font-size:14px;font-weight:bold;cursor:pointer}
 button.secondary{background:#34463a}
 button.danger{background:#743c3c}
 button.small{padding:9px 11px;font-size:12px}
+button:disabled{opacity:.55;cursor:wait}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-input,select,textarea{
- width:100%;padding:12px;margin:6px 0 13px;
- background:#111a14;border:1px solid var(--border);
- border-radius:8px;color:white;font-size:15px
-}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 13px;background:#111a14;border:1px solid var(--border);border-radius:8px;color:white;font-size:15px}
 input[type=file]{font-size:13px}
 label{font-size:13px;color:var(--light)}
 textarea{min-height:85px;resize:vertical}
-nav{
- position:fixed;bottom:0;left:0;right:0;
- display:flex;justify-content:space-around;
- background:#19251d;border-top:1px solid var(--border);
- padding:8px 2px calc(8px + env(safe-area-inset-bottom));
- z-index:10
-}
-nav button{
- background:transparent;color:var(--muted);
- padding:7px 3px;font-size:11px;flex:1
-}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#19251d;border-top:1px solid var(--border);padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:transparent;color:var(--muted);padding:7px 3px;font-size:11px;flex:1}
 nav button.active{color:var(--light);background:#293b2e}
 nav span{display:block;font-size:20px;margin-bottom:3px}
 .hidden{display:none!important}
-.entry{
- border-left:3px solid var(--green);padding:12px;
- margin:12px 0;background:#202c24;border-radius:5px
-}
+.entry{border-left:3px solid var(--green);padding:12px;margin:12px 0;background:#202c24;border-radius:5px}
 .photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 .photo-grid img{width:100%;height:145px;object-fit:cover;border-radius:8px}
 .empty{text-align:center;padding:25px;color:var(--muted)}
 hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 .back{background:#34463a;margin-bottom:14px}
 .warning{color:var(--yellow);font-size:12px}
-.section-label{
- color:var(--light);font-size:14px;font-weight:bold;
- margin:18px 0 5px
-}
-nav button:active,button:active{opacity:.75}
+.section-label{color:var(--light);font-size:14px;font-weight:bold;margin:18px 0 5px}
+.backup-card{border:1px solid #587b60}
+.backup-status{font-size:13px;color:var(--light);margin-top:10px}
 </style>
 </head>
 
@@ -114,6 +83,20 @@ nav button:active,button:active{opacity:.75}
    <button class="secondary" onclick="showPage('devices')">Geräte ansehen</button>
    <button class="secondary" onclick="newWork()">+ Arbeit dokumentieren</button>
   </div>
+ </div>
+
+ <!-- DATENSICHERUNG -->
+ <h2>Datensicherung</h2>
+ <div class="card backup-card">
+  <h3>🛡️ Deine Werkstattdaten schützen</h3>
+  <p class="muted">Sichere Kunden, Geräte, Reparaturen und sämtliche gespeicherten Fotos in einer Datei.</p>
+  <div class="actions">
+   <button onclick="createBackup()">⬇ Datensicherung erstellen</button>
+   <button class="secondary" onclick="selectBackup()">↻ Sicherung wiederherstellen</button>
+  </div>
+  <input id="backupFile" class="hidden" type="file" accept=".json,application/json" onchange="restoreBackup(event)">
+  <div id="backupStatus" class="backup-status">Noch keine Sicherung in dieser App erstellt.</div>
+  <p class="warning">Wichtig: Bewahre die heruntergeladene Sicherungsdatei sicher auf. Sie enthält auch deine Werkstattfotos.</p>
  </div>
 
  <h2>Fällige Wartungen</h2>
@@ -204,13 +187,10 @@ nav button:active,button:active{opacity:.75}
 
  <div class="card">
   <h3>Arbeit dokumentieren</h3>
-
   <label>Gerät auswählen *</label>
   <select id="hDevice"></select>
-
   <label>Datum</label>
   <input id="hDate" type="date">
-
   <label>Art der Arbeit</label>
   <select id="hType">
    <option>Jahreswartung</option>
@@ -221,26 +201,20 @@ nav button:active,button:active{opacity:.75}
    <option>Abholung / Übergabe</option>
    <option>Sonstige Arbeit</option>
   </select>
-
   <label>Was wurde gemacht?</label>
   <textarea id="hWork" placeholder="Arbeiten und Fehlerbeschreibung"></textarea>
-
   <label>Verbaute Ersatzteile</label>
   <textarea id="hParts" placeholder="Ersatzteile und Artikelnummern"></textarea>
-
   <label>Arbeitszeit in Stunden</label>
   <input id="hHours" type="number" min="0" step="0.1">
-
   <label>Betriebsstunden am Gerät</label>
   <input id="hMachineHours" type="number" min="0" step="0.1">
-
   <label>Nächste Wartung</label>
   <input id="hNext" type="date">
 
   <hr>
   <h3>Bilddokumentation</h3>
   <p class="muted">Fotos direkt mit der Handykamera aufnehmen oder aus der Galerie auswählen.</p>
-
   <div class="section-label">Vorher – Zustand / Schaden</div>
   <label>📸 Direkt fotografieren</label>
   <input id="beforeCamera" type="file" accept="image/*" capture="environment">
@@ -248,15 +222,12 @@ nav button:active,button:active{opacity:.75}
   <input id="beforeGallery" type="file" accept="image/*" multiple>
 
   <hr>
-
   <div class="section-label">Nachher – Reparatur / Ergebnis</div>
   <label>📸 Direkt fotografieren</label>
   <input id="afterCamera" type="file" accept="image/*" capture="environment">
   <label>🖼️ Aus Galerie auswählen</label>
   <input id="afterGallery" type="file" accept="image/*" multiple>
-
   <p class="warning">Maximal vier Vorher- und vier Nachher-Fotos pro Werkstattbesuch. Fotos werden für die Speicherung verkleinert.</p>
-
   <div class="actions">
    <button onclick="saveHistory()">Eintrag speichern</button>
   </div>
@@ -290,7 +261,7 @@ nav button:active,button:active{opacity:.75}
 </nav>
 
 <script>
-/* DATENBANK – bisheriger Schlüssel bleibt erhalten */
+/* DATENBANK – BESTEHENDER SPEICHERSCHLÜSSEL BLEIBT ERHALTEN */
 const KEY='kramersWerkstatt_v1';
 let db={customers:[],devices:[],history:[]};
 let currentPage='dashboard';
@@ -304,7 +275,7 @@ try{
  db.devices=Array.isArray(stored.devices)?stored.devices:[];
  db.history=Array.isArray(stored.history)?stored.history:[];
 }catch(e){
- alert('Die gespeicherten Daten konnten nicht gelesen werden.');
+ alert('Die gespeicherten Daten konnten nicht gelesen werden. Bitte keine Daten eingeben, bis die Ursache geklärt ist.');
 }
 
 const $=id=>document.getElementById(id);
@@ -333,16 +304,117 @@ function deviceHistory(did){
  .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 }
 
-/* SICHERN */
+/* DATEN SPEICHERN */
 function saveDB(){
  try{
   localStorage.setItem(KEY,JSON.stringify(db));
   refresh();
   return true;
  }catch(e){
-  alert('Speicher voll! Bitte entferne Fotos oder sichere deine Daten. Die letzte Änderung konnte nicht vollständig gespeichert werden.');
+  alert('Speicher voll! Die letzte Änderung konnte möglicherweise nicht gespeichert werden. Bitte erst eine Datensicherung erstellen und keine weiteren Fotos hinzufügen.');
   return false;
  }
+}
+
+/* DATENSICHERUNG ERSTELLEN */
+function createBackup(){
+ try{
+  const backup={
+   app:'Kramers Gartentechnik – Werkstatt',
+   formatVersion:1,
+   createdAt:new Date().toISOString(),
+   data:db
+  };
+
+  const json=JSON.stringify(backup);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+
+  const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+  link.href=url;
+  link.download='Kramers-Datensicherung-'+stamp+'.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+
+  localStorage.setItem('kramersWerkstatt_backupDate',new Date().toISOString());
+  updateBackupStatus();
+  alert('Datensicherung wurde erstellt. Bitte kontrolliere den Download auf deinem Handy und verschiebe die Datei in deinen Ordner „Datensicherung“.');
+ }catch(e){
+  alert('Die Datensicherung konnte nicht erstellt werden: '+e.message);
+ }
+}
+
+/* DATENSICHERUNG – DATEI AUSWÄHLEN */
+function selectBackup(){
+ $('backupFile').value='';
+ $('backupFile').click();
+}
+
+/* DATENSICHERUNG WIEDERHERSTELLEN */
+async function restoreBackup(event){
+ const file=event.target.files?.[0];
+ if(!file)return;
+
+ try{
+  const text=await file.text();
+  const imported=JSON.parse(text);
+
+  // Unterstützt sowohl neue Sicherungen als auch ältere reine Datenexporte.
+  const data=imported.data||imported;
+
+  if(!data||
+     !Array.isArray(data.customers)||
+     !Array.isArray(data.devices)||
+     !Array.isArray(data.history)){
+   throw new Error('Die Datei enthält keine gültige Kramers-Werkstatt-Datensicherung.');
+  }
+
+  const confirmed=confirm(
+   'Möchtest du diese Datensicherung wirklich wiederherstellen?\n\n' +
+   'Die aktuell gespeicherten Daten werden durch den Inhalt der Sicherungsdatei ersetzt.\n\n' +
+   'Empfehlung: Erstelle vorher eine aktuelle Datensicherung.'
+  );
+  if(!confirmed)return;
+
+  const newDB={
+   customers:data.customers,
+   devices:data.devices,
+   history:data.history
+  };
+
+  // Vorherigen Zustand für den Fehlerfall sichern.
+  const previousDB=db;
+  const previousStorage=localStorage.getItem(KEY);
+
+  try{
+   localStorage.setItem(KEY,JSON.stringify(newDB));
+   db=newDB;
+  }catch(storageError){
+   db=previousDB;
+   if(previousStorage===null)localStorage.removeItem(KEY);
+   else localStorage.setItem(KEY,previousStorage);
+   throw new Error('Nicht genügend Speicherplatz. Die bisherigen Daten wurden nicht absichtlich ersetzt.');
+  }
+
+  refresh();
+  showPage('dashboard');
+  alert('Die Datensicherung wurde erfolgreich wiederhergestellt.');
+ }catch(e){
+  alert('Wiederherstellung fehlgeschlagen: '+e.message);
+ }finally{
+  event.target.value='';
+ }
+}
+
+function updateBackupStatus(){
+ const date=localStorage.getItem('kramersWerkstatt_backupDate');
+ $('backupStatus').textContent=date
+  ?'Letzte Sicherung in dieser App erstellt: '+new Date(date).toLocaleString('de-DE')
+  :'Noch keine Sicherung in dieser App erstellt.';
 }
 
 /* NAVIGATION */
@@ -350,11 +422,9 @@ function showPage(page){
  currentPage=page;
  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
  $(page).classList.remove('hidden');
-
  document.querySelectorAll('nav button').forEach(b=>{
   b.classList.toggle('active',b.dataset.page===page);
  });
-
  refresh();
  window.scrollTo(0,0);
 }
@@ -397,7 +467,6 @@ function renderCustomers(){
  const list=db.customers.filter(c=>
   [c.name,c.phone,c.email,c.city].join(' ').toLowerCase().includes(q)
  );
-
  $('customerList').innerHTML=list.map(c=>`
  <div class="card">
   <h3>${esc(c.name)}</h3>
@@ -422,7 +491,6 @@ function openDeviceForm(did=null){
  if(!db.customers.length)return alert('Bitte zuerst einen Kunden anlegen.');
  editingDevice=did;
  const d=getDevice(did);
-
  $('dCustomer').innerHTML=db.customers.map(c=>
   `<option value="${c.id}">${esc(c.name)}</option>`
  ).join('');
@@ -470,7 +538,6 @@ function renderDevices(){
  const list=db.devices.filter(d=>
   [d.brand,d.model,d.serial,customerName(d.customer)].join(' ').toLowerCase().includes(q)
  );
-
  $('deviceList').innerHTML=list.map(d=>`
  <div class="card">
   <div class="tag">${esc(d.type)} · ${esc(customerName(d.customer))}</div>
@@ -484,25 +551,21 @@ function renderDevices(){
  </div>`).join('')||'<div class="empty">Keine Geräte gefunden.</div>';
 }
 
-/* GERÄTEAKTE – ohne wiederholte Navigation */
+/* GERÄTEAKTE */
 function openDeviceDetail(did){
  currentDevice=did;
  currentPage='deviceDetail';
-
  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
  $('deviceDetail').classList.remove('hidden');
-
  document.querySelectorAll('nav button').forEach(b=>{
   b.classList.toggle('active',b.dataset.page==='devices');
  });
-
  renderDeviceDetail();
  window.scrollTo(0,0);
 }
 function renderDeviceDetail(){
  const d=getDevice(currentDevice);
  if(!d)return;
-
  const entries=deviceHistory(d.id);
  $('deviceDetailContent').innerHTML=`
  <div class="card">
@@ -580,7 +643,6 @@ async function collectPhotos(cameraId,galleryId){
 async function saveHistory(){
  const did=val('hDevice');
  if(!did)return alert('Bitte zuerst ein Gerät auswählen.');
-
  const work=val('hWork').trim();
  if(!work)return alert('Bitte die ausgeführten Arbeiten beschreiben.');
 
@@ -642,7 +704,6 @@ function historyCard(h){
  const before=h.beforePhotos||[];
  const after=h.afterPhotos||[];
  const old=h.photos||[];
-
  return `
  <div class="entry">
   <div class="tag">${esc(h.date)} · ${esc(h.type)}</div>
@@ -659,7 +720,6 @@ function historyCard(h){
 function renderHistory(){
  renderDeviceOptions();
  const entries=[...db.history].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-
  $('historyList').innerHTML=entries.map(h=>{
   const d=getDevice(h.device);
   return `
@@ -680,7 +740,6 @@ function maintenanceStatus(date){
 }
 function renderMaintenance(){
  const list=db.devices.filter(d=>d.next).sort((a,b)=>a.next.localeCompare(b.next));
-
  $('maintenanceList').innerHTML=list.map(d=>`
  <div class="card">
   <div class="tag">${maintenanceStatus(d.next)}</div>
@@ -726,6 +785,7 @@ function refresh(){
  renderDevices();
  renderHistory();
  renderMaintenance();
+ updateBackupStatus();
 
  if(currentPage==='deviceDetail'&&currentDevice){
   renderDeviceDetail();
