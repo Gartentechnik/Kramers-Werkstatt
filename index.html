@@ -16,7 +16,7 @@
 *{box-sizing:border-box}
 body{
  margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,sans-serif;padding-bottom:90px
+ font-family:Arial,sans-serif;padding-bottom:95px
 }
 header{
  background:#19251d;padding:18px 16px;
@@ -27,7 +27,7 @@ header{
 .brand span{color:var(--light)}
 header small{color:var(--muted)}
 main{padding:16px;max-width:900px;margin:auto}
-h2{font-size:21px;margin:12px 0}
+h2{font-size:22px;margin:12px 0}
 h3{margin:0 0 12px}
 p{line-height:1.45}
 .muted{color:var(--muted);font-size:13px}
@@ -37,7 +37,7 @@ p{line-height:1.45}
  background:var(--panel);border:1px solid var(--border);
  border-radius:13px;padding:15px;margin-bottom:12px
 }
-.stat strong{display:block;font-size:27px;color:var(--light);margin-top:8px}
+.stat strong{display:block;font-size:28px;color:var(--light);margin-top:8px}
 button{
  background:var(--green);color:white;border:0;border-radius:9px;
  padding:12px 15px;font-size:14px;font-weight:bold;cursor:pointer
@@ -45,13 +45,13 @@ button{
 button.secondary{background:#34463a}
 button.danger{background:#743c3c}
 button.small{padding:9px 11px;font-size:12px}
-button:disabled{opacity:.5}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 input,select,textarea{
  width:100%;padding:12px;margin:6px 0 13px;
  background:#111a14;border:1px solid var(--border);
  border-radius:8px;color:white;font-size:15px
 }
+input[type=file]{font-size:13px}
 label{font-size:13px;color:var(--light)}
 textarea{min-height:85px;resize:vertical}
 nav{
@@ -72,26 +72,17 @@ nav span{display:block;font-size:20px;margin-bottom:3px}
  border-left:3px solid var(--green);padding:12px;
  margin:12px 0;background:#202c24;border-radius:5px
 }
-.photo-grid{
- display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px
-}
-.photo-grid img{
- width:100%;height:145px;object-fit:cover;border-radius:8px
-}
+.photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.photo-grid img{width:100%;height:145px;object-fit:cover;border-radius:8px}
 .empty{text-align:center;padding:25px;color:var(--muted)}
 hr{border:0;border-top:1px solid var(--border);margin:15px 0}
-.detail-head{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .back{background:#34463a;margin-bottom:14px}
 .warning{color:var(--yellow);font-size:12px}
-.modal{
- position:fixed;inset:0;background:#000b;z-index:20;
- display:flex;align-items:center;justify-content:center;padding:12px
+.section-label{
+ color:var(--light);font-size:14px;font-weight:bold;
+ margin:18px 0 5px
 }
-.modal-content{
- width:100%;max-width:600px;max-height:90vh;overflow:auto;
- background:var(--bg);border:1px solid var(--border);
- border-radius:15px;padding:17px
-}
+nav button:active,button:active{opacity:.75}
 </style>
 </head>
 
@@ -103,7 +94,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 
 <main>
 
-<!-- START -->
+<!-- DASHBOARD -->
 <section id="dashboard">
  <h2>Werkstatt-Dashboard</h2>
  <p class="muted">Willkommen in deiner digitalen Werkstatt.</p>
@@ -112,21 +103,22 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
   <div class="stat">Kunden<strong id="countCustomers">0</strong></div>
   <div class="stat">Geräte<strong id="countDevices">0</strong></div>
   <div class="stat">Wartungen fällig<strong id="countDue">0</strong></div>
-  <div class="stat">Arbeiten<strong id="countJobs">0</strong></div>
+  <div class="stat">Dokumentierte Arbeiten<strong id="countJobs">0</strong></div>
  </div>
 
- <h2>Schnellzugriff</h2>
+ <h2>Werkstatt</h2>
  <div class="card">
+  <h3>Schnellzugriff</h3>
   <div class="actions">
-   <button onclick="showPage('customers');openCustomerForm()">+ Kunde</button>
-   <button onclick="showPage('devices');openDeviceForm()">+ Gerät</button>
-   <button class="secondary" onclick="showPage('history')">+ Werkstattarbeit</button>
+   <button onclick="showPage('customers');openCustomerForm()">+ Kunde anlegen</button>
+   <button class="secondary" onclick="showPage('devices')">Geräte ansehen</button>
+   <button class="secondary" onclick="newWork()">+ Arbeit dokumentieren</button>
   </div>
  </div>
 
  <h2>Fällige Wartungen</h2>
  <div id="dashboardDue"></div>
- <h2>Letzte Werkstattarbeiten</h2>
+ <h2>Letzte Arbeiten</h2>
  <div id="dashboardHistory"></div>
 </section>
 
@@ -138,11 +130,17 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 
  <div id="customerForm" class="card hidden">
   <h3>Kundendaten</h3>
-  <input id="cName" placeholder="Vor- und Nachname *">
-  <input id="cPhone" placeholder="Telefon">
-  <input id="cEmail" type="email" placeholder="E-Mail">
+  <label>Name *</label>
+  <input id="cName" placeholder="Vor- und Nachname">
+  <label>Telefon</label>
+  <input id="cPhone" placeholder="Telefonnummer">
+  <label>E-Mail</label>
+  <input id="cEmail" type="email" placeholder="E-Mail-Adresse">
+  <label>Straße</label>
   <input id="cAddress" placeholder="Straße und Hausnummer">
+  <label>PLZ und Ort</label>
   <input id="cCity" placeholder="PLZ und Ort">
+  <label>Notizen</label>
   <textarea id="cNotes" placeholder="Kundennotizen"></textarea>
   <div class="actions">
    <button onclick="saveCustomer()">Speichern</button>
@@ -159,7 +157,7 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
  <button onclick="openDeviceForm()">+ Neues Gerät anlegen</button>
 
  <div id="deviceForm" class="card hidden">
-  <h3>Gerät hinzufügen</h3>
+  <h3>Gerät hinzufügen / bearbeiten</h3>
   <label>Kunde *</label>
   <select id="dCustomer"></select>
   <label>Geräteart</label>
@@ -173,20 +171,24 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <option>Laubbläser</option>
    <option>Sonstiges</option>
   </select>
+  <label>Hersteller</label>
   <input id="dBrand" placeholder="Hersteller">
+  <label>Modell</label>
   <input id="dModel" placeholder="Modell">
+  <label>Seriennummer</label>
   <input id="dSerial" placeholder="Seriennummer">
   <label>Kaufdatum</label>
   <input id="dPurchase" type="date">
   <label>Inbetriebnahme</label>
   <input id="dStart" type="date">
   <label>Betriebsstunden</label>
-  <input id="dHours" type="number" min="0" step="0.1" placeholder="Betriebsstunden">
+  <input id="dHours" type="number" min="0" step="0.1">
   <label>Letzte Wartung</label>
   <input id="dLast" type="date">
   <label>Nächste Wartung</label>
   <input id="dNext" type="date">
-  <textarea id="dNotes" placeholder="Besonderheiten, Zustand, Notizen"></textarea>
+  <label>Besonderheiten</label>
+  <textarea id="dNotes" placeholder="Zustand und Besonderheiten"></textarea>
   <div class="actions">
    <button onclick="saveDevice()">Gerät speichern</button>
    <button class="secondary" onclick="closeDeviceForm()">Abbrechen</button>
@@ -197,14 +199,18 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 
 <!-- HISTORIE -->
 <section id="history" class="hidden">
- <h2>Werkstattarbeiten</h2>
- <p class="muted">Jede Arbeit wird dauerhaft an die Gerätehistorie angehängt.</p>
+ <h2>Reparatur & Wartung</h2>
+ <p class="muted">Alle Arbeiten einem Gerät zuordnen und dauerhaft dokumentieren.</p>
+
  <div class="card">
-  <h3>Neuen Eintrag erstellen</h3>
+  <h3>Arbeit dokumentieren</h3>
+
   <label>Gerät auswählen *</label>
   <select id="hDevice"></select>
+
   <label>Datum</label>
   <input id="hDate" type="date">
+
   <label>Art der Arbeit</label>
   <select id="hType">
    <option>Jahreswartung</option>
@@ -215,32 +221,59 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
    <option>Abholung / Übergabe</option>
    <option>Sonstige Arbeit</option>
   </select>
-  <label>Arbeitsbeschreibung</label>
-  <textarea id="hWork" placeholder="Was wurde gemacht? Welche Fehler wurden festgestellt?"></textarea>
-  <label>Ersatzteile</label>
-  <textarea id="hParts" placeholder="Welche Ersatzteile wurden verbaut?"></textarea>
+
+  <label>Was wurde gemacht?</label>
+  <textarea id="hWork" placeholder="Arbeiten und Fehlerbeschreibung"></textarea>
+
+  <label>Verbaute Ersatzteile</label>
+  <textarea id="hParts" placeholder="Ersatzteile und Artikelnummern"></textarea>
+
   <label>Arbeitszeit in Stunden</label>
-  <input id="hHours" type="number" min="0" step="0.1" placeholder="z.B. 1.5">
+  <input id="hHours" type="number" min="0" step="0.1">
+
   <label>Betriebsstunden am Gerät</label>
-  <input id="hMachineHours" type="number" min="0" step="0.1" placeholder="Optional">
+  <input id="hMachineHours" type="number" min="0" step="0.1">
+
   <label>Nächste Wartung</label>
   <input id="hNext" type="date">
-  <label>Fotos hinzufügen (maximal 4 je Eintrag)</label>
-  <input id="hPhotos" type="file" accept="image/*" multiple>
-  <p class="warning">Fotos werden für die lokale Speicherung verkleinert.</p>
-  <button onclick="saveHistory()">Werkstattarbeit speichern</button>
+
+  <hr>
+  <h3>Bilddokumentation</h3>
+  <p class="muted">Fotos direkt mit der Handykamera aufnehmen oder aus der Galerie auswählen.</p>
+
+  <div class="section-label">Vorher – Zustand / Schaden</div>
+  <label>📸 Direkt fotografieren</label>
+  <input id="beforeCamera" type="file" accept="image/*" capture="environment">
+  <label>🖼️ Aus Galerie auswählen</label>
+  <input id="beforeGallery" type="file" accept="image/*" multiple>
+
+  <hr>
+
+  <div class="section-label">Nachher – Reparatur / Ergebnis</div>
+  <label>📸 Direkt fotografieren</label>
+  <input id="afterCamera" type="file" accept="image/*" capture="environment">
+  <label>🖼️ Aus Galerie auswählen</label>
+  <input id="afterGallery" type="file" accept="image/*" multiple>
+
+  <p class="warning">Maximal vier Vorher- und vier Nachher-Fotos pro Werkstattbesuch. Fotos werden für die Speicherung verkleinert.</p>
+
+  <div class="actions">
+   <button onclick="saveHistory()">Eintrag speichern</button>
+  </div>
  </div>
+
+ <h2>Dokumentierte Arbeiten</h2>
  <div id="historyList"></div>
 </section>
 
 <!-- WARTUNG -->
 <section id="maintenance" class="hidden">
  <h2>Wartungsplanung</h2>
- <p class="muted">Alle eingetragenen Wartungstermine.</p>
+ <p class="muted">Anstehende und überfällige Wartungen.</p>
  <div id="maintenanceList"></div>
 </section>
 
-<!-- GERÄTEDETAIL -->
+<!-- GERÄTEAKTE -->
 <section id="deviceDetail" class="hidden">
  <button class="back" onclick="showPage('devices')">← Zurück zu Geräte</button>
  <div id="deviceDetailContent"></div>
@@ -257,28 +290,28 @@ hr{border:0;border-top:1px solid var(--border);margin:15px 0}
 </nav>
 
 <script>
+/* DATENBANK – bisheriger Schlüssel bleibt erhalten */
 const KEY='kramersWerkstatt_v1';
-
-let db;
-try{
- db=JSON.parse(localStorage.getItem(KEY)||'{}');
-}catch(e){
- db={};
-}
-db.customers=Array.isArray(db.customers)?db.customers:[];
-db.devices=Array.isArray(db.devices)?db.devices:[];
-db.history=Array.isArray(db.history)?db.history:[];
-
+let db={customers:[],devices:[],history:[]};
 let currentPage='dashboard';
 let currentDevice=null;
 let editingCustomer=null;
 let editingDevice=null;
 
+try{
+ const stored=JSON.parse(localStorage.getItem(KEY)||'{}');
+ db.customers=Array.isArray(stored.customers)?stored.customers:[];
+ db.devices=Array.isArray(stored.devices)?stored.devices:[];
+ db.history=Array.isArray(stored.history)?stored.history:[];
+}catch(e){
+ alert('Die gespeicherten Daten konnten nicht gelesen werden.');
+}
+
 const $=id=>document.getElementById(id);
 const val=id=>$(id).value;
 const set=(id,v)=>$(id).value=v??'';
 
-function id(){
+function makeId(){
  return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 }
 function today(){
@@ -289,14 +322,6 @@ function esc(s=''){
  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
  }[c]));
 }
-function saveDB(){
- try{
-  localStorage.setItem(KEY,JSON.stringify(db));
-  refresh();
- }catch(e){
-  alert('Speicher voll! Bitte entferne einige Fotos oder sichere deine Daten. Die letzte Änderung konnte möglicherweise nicht gespeichert werden.');
- }
-}
 function customerName(cid){
  return db.customers.find(c=>c.id===cid)?.name||'Unbekannter Kunde';
 }
@@ -304,30 +329,46 @@ function getDevice(did){
  return db.devices.find(d=>d.id===did);
 }
 function deviceHistory(did){
- return db.history.filter(h=>h.device===did).sort((a,b)=>b.date.localeCompare(a.date));
+ return db.history.filter(h=>h.device===did)
+ .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 }
-function showPage(p){
- currentPage=p;
+
+/* SICHERN */
+function saveDB(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(db));
+  refresh();
+  return true;
+ }catch(e){
+  alert('Speicher voll! Bitte entferne Fotos oder sichere deine Daten. Die letzte Änderung konnte nicht vollständig gespeichert werden.');
+  return false;
+ }
+}
+
+/* NAVIGATION */
+function showPage(page){
+ currentPage=page;
  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
- $(p).classList.remove('hidden');
+ $(page).classList.remove('hidden');
+
  document.querySelectorAll('nav button').forEach(b=>{
-  b.classList.toggle('active',b.dataset.page===p);
+  b.classList.toggle('active',b.dataset.page===page);
  });
+
  refresh();
  window.scrollTo(0,0);
 }
 
 /* KUNDEN */
-
 function openCustomerForm(cid=null){
  editingCustomer=cid;
- let c=db.customers.find(x=>x.id===cid);
- set('cName',c?.name||'');
- set('cPhone',c?.phone||'');
- set('cEmail',c?.email||'');
- set('cAddress',c?.address||'');
- set('cCity',c?.city||'');
- set('cNotes',c?.notes||'');
+ const c=db.customers.find(x=>x.id===cid);
+ set('cName',c?.name);
+ set('cPhone',c?.phone);
+ set('cEmail',c?.email);
+ set('cAddress',c?.address);
+ set('cCity',c?.city);
+ set('cNotes',c?.notes);
  $('customerForm').classList.remove('hidden');
 }
 function closeCustomerForm(){
@@ -335,33 +376,35 @@ function closeCustomerForm(){
  editingCustomer=null;
 }
 function saveCustomer(){
- let name=val('cName').trim();
+ const name=val('cName').trim();
  if(!name)return alert('Bitte einen Namen eingeben.');
 
- let data={
- name,phone:val('cPhone'),email:val('cEmail'),
- address:val('cAddress'),city:val('cCity'),notes:val('cNotes')
+ const data={
+  name,phone:val('cPhone'),email:val('cEmail'),
+  address:val('cAddress'),city:val('cCity'),notes:val('cNotes')
  };
+
  if(editingCustomer){
   Object.assign(db.customers.find(c=>c.id===editingCustomer),data);
  }else{
-  db.customers.push({id:id(),...data});
+  db.customers.push({id:makeId(),...data});
  }
  closeCustomerForm();
  saveDB();
 }
 function renderCustomers(){
- let q=val('customerSearch').toLowerCase();
- let list=db.customers.filter(c=>
+ const q=val('customerSearch').toLowerCase();
+ const list=db.customers.filter(c=>
   [c.name,c.phone,c.email,c.city].join(' ').toLowerCase().includes(q)
  );
+
  $('customerList').innerHTML=list.map(c=>`
  <div class="card">
   <h3>${esc(c.name)}</h3>
   <p class="muted">${esc(c.address)} ${esc(c.city)}</p>
   <p>${esc(c.phone)} ${esc(c.email)}</p>
   <p class="muted">${db.devices.filter(d=>d.customer===c.id).length} Geräte</p>
-  ${c.notes?'<p class="muted">'+esc(c.notes)+'</p>':''}
+  ${c.notes?`<p class="muted">${esc(c.notes)}</p>`:''}
   <div class="actions">
    <button class="small" onclick="showCustomerDevices('${c.id}')">Geräte ansehen</button>
    <button class="small secondary" onclick="openCustomerForm('${c.id}')">Bearbeiten</button>
@@ -375,14 +418,15 @@ function showCustomerDevices(cid){
 }
 
 /* GERÄTE */
-
 function openDeviceForm(did=null){
  if(!db.customers.length)return alert('Bitte zuerst einen Kunden anlegen.');
  editingDevice=did;
- let d=getDevice(did);
+ const d=getDevice(did);
+
  $('dCustomer').innerHTML=db.customers.map(c=>
   `<option value="${c.id}">${esc(c.name)}</option>`
  ).join('');
+
  if(d){
   set('dCustomer',d.customer);set('dType',d.type);
   set('dBrand',d.brand);set('dModel',d.model);
@@ -392,6 +436,7 @@ function openDeviceForm(did=null){
   set('dNotes',d.notes);
  }else{
   ['dBrand','dModel','dSerial','dPurchase','dStart','dHours','dLast','dNext','dNotes'].forEach(x=>set(x,''));
+  set('dType','Mähroboter');
  }
  $('deviceForm').classList.remove('hidden');
 }
@@ -401,28 +446,31 @@ function closeDeviceForm(){
 }
 function saveDevice(){
  if(!val('dCustomer'))return alert('Bitte einen Kunden auswählen.');
- if(!val('dModel').trim()&&!val('dSerial').trim())return alert('Bitte Modell oder Seriennummer eingeben.');
+ if(!val('dModel').trim()&&!val('dSerial').trim())
+  return alert('Bitte Modell oder Seriennummer eingeben.');
 
- let data={
- customer:val('dCustomer'),type:val('dType'),
- brand:val('dBrand'),model:val('dModel'),
- serial:val('dSerial'),purchase:val('dPurchase'),
- start:val('dStart'),hours:val('dHours'),
- last:val('dLast'),next:val('dNext'),notes:val('dNotes')
+ const data={
+  customer:val('dCustomer'),type:val('dType'),
+  brand:val('dBrand'),model:val('dModel'),
+  serial:val('dSerial'),purchase:val('dPurchase'),
+  start:val('dStart'),hours:val('dHours'),
+  last:val('dLast'),next:val('dNext'),notes:val('dNotes')
  };
+
  if(editingDevice){
   Object.assign(getDevice(editingDevice),data);
  }else{
-  db.devices.push({id:id(),...data});
+  db.devices.push({id:makeId(),...data});
  }
  closeDeviceForm();
  saveDB();
 }
 function renderDevices(){
- let q=val('deviceSearch').toLowerCase();
- let list=db.devices.filter(d=>
+ const q=val('deviceSearch').toLowerCase();
+ const list=db.devices.filter(d=>
   [d.brand,d.model,d.serial,customerName(d.customer)].join(' ').toLowerCase().includes(q)
  );
+
  $('deviceList').innerHTML=list.map(d=>`
  <div class="card">
   <div class="tag">${esc(d.type)} · ${esc(customerName(d.customer))}</div>
@@ -436,24 +484,30 @@ function renderDevices(){
  </div>`).join('')||'<div class="empty">Keine Geräte gefunden.</div>';
 }
 
-/* GERÄTEAKTE */
-
+/* GERÄTEAKTE – ohne wiederholte Navigation */
 function openDeviceDetail(did){
  currentDevice=did;
- let d=getDevice(did);
- if(!d)return;
- showPage('deviceDetail');
- let entries=deviceHistory(did);
+ currentPage='deviceDetail';
 
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ $('deviceDetail').classList.remove('hidden');
+
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page==='devices');
+ });
+
+ renderDeviceDetail();
+ window.scrollTo(0,0);
+}
+function renderDeviceDetail(){
+ const d=getDevice(currentDevice);
+ if(!d)return;
+
+ const entries=deviceHistory(d.id);
  $('deviceDetailContent').innerHTML=`
  <div class="card">
-  <div class="detail-head">
-   <div>
-    <div class="tag">${esc(d.type)}</div>
-    <h2>${esc(d.brand)} ${esc(d.model)}</h2>
-   </div>
-   <span class="tag">GERÄTEAKTE</span>
-  </div>
+  <div class="tag">${esc(d.type)} · GERÄTEAKTE</div>
+  <h2>${esc(d.brand)} ${esc(d.model)}</h2>
   <hr>
   <p><b>Kunde:</b> ${esc(customerName(d.customer))}</p>
   <p><b>Seriennummer:</b> ${esc(d.serial||'–')}</p>
@@ -462,33 +516,41 @@ function openDeviceDetail(did){
   <p><b>Betriebsstunden:</b> ${esc(d.hours||'–')}</p>
   <p><b>Letzte Wartung:</b> ${esc(d.last||'–')}</p>
   <p><b>Nächste Wartung:</b> ${esc(d.next||'–')}</p>
-  <p><b>Notizen:</b><br>${esc(d.notes||'Keine Notizen')}</p>
+  <p><b>Besonderheiten:</b><br>${esc(d.notes||'Keine Notizen')}</p>
   <div class="actions">
    <button onclick="openDeviceForm('${d.id}')">Gerät bearbeiten</button>
-   <button class="secondary" onclick="prepareHistory('${d.id}')">+ Arbeit dokumentieren</button>
+   <button class="secondary" onclick="newWork('${d.id}')">+ Arbeit dokumentieren</button>
   </div>
  </div>
- <h2>Lebenslange Gerätehistorie</h2>
+ <h2>Gerätehistorie</h2>
  <p class="muted">${entries.length} dokumentierte Werkstattbesuche</p>
- ${entries.map(historyCard).join('')||'<div class="empty">Noch keine Werkstattarbeiten dokumentiert.</div>'}
+ ${entries.map(historyCard).join('')||'<div class="empty">Noch keine Arbeiten dokumentiert.</div>'}
  `;
 }
-function prepareHistory(did){
+
+/* NEUE ARBEIT */
+function newWork(did=null){
+ if(!db.devices.length)return alert('Bitte zuerst ein Gerät anlegen.');
  showPage('history');
- set('hDevice',did);
- window.scrollTo(0,0);
+ if(did)set('hDevice',did);
+}
+function renderDeviceOptions(){
+ const old=val('hDevice');
+ $('hDevice').innerHTML=db.devices.map(d=>
+  `<option value="${d.id}">${esc(customerName(d.customer))} – ${esc(d.brand)} ${esc(d.model)}</option>`
+ ).join('');
+ if(db.devices.some(d=>d.id===old))set('hDevice',old);
 }
 
-/* FOTOS */
-
-async function compressPhoto(file){
+/* FOTOS VERKLEINERN */
+function compressPhoto(file){
  return new Promise(resolve=>{
-  let reader=new FileReader();
+  const reader=new FileReader();
   reader.onload=e=>{
-   let img=new Image();
+   const img=new Image();
    img.onload=()=>{
-    let scale=Math.min(1,1000/Math.max(img.width,img.height));
-    let canvas=document.createElement('canvas');
+    const scale=Math.min(1,1000/Math.max(img.width,img.height));
+    const canvas=document.createElement('canvas');
     canvas.width=Math.round(img.width*scale);
     canvas.height=Math.round(img.height*scale);
     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
@@ -501,62 +563,105 @@ async function compressPhoto(file){
   reader.readAsDataURL(file);
  });
 }
-
-/* WERKSTATTARBEITEN */
-
-async function saveHistory(){
- let did=val('hDevice');
- if(!did)return alert('Bitte zuerst ein Gerät auswählen.');
- let work=val('hWork').trim();
- if(!work)return alert('Bitte die ausgeführten Arbeiten beschreiben.');
-
- let files=Array.from($('hPhotos').files).slice(0,4);
- let photos=[];
- for(let file of files){
-  let photo=await compressPhoto(file);
+async function collectPhotos(cameraId,galleryId){
+ const files=[
+  ...Array.from($(cameraId).files),
+  ...Array.from($(galleryId).files)
+ ].slice(0,4);
+ const photos=[];
+ for(const file of files){
+  const photo=await compressPhoto(file);
   if(photo)photos.push(photo);
  }
+ return photos;
+}
 
- let entry={
-  id:id(),device:did,date:val('hDate')||today(),
-  type:val('hType'),work,parts:val('hParts'),
-  hours:val('hHours'),machineHours:val('hMachineHours'),
-  next:val('hNext'),photos
- };
+/* ARBEIT SPEICHERN */
+async function saveHistory(){
+ const did=val('hDevice');
+ if(!did)return alert('Bitte zuerst ein Gerät auswählen.');
 
- db.history.push(entry);
- let d=getDevice(did);
- if(d){
+ const work=val('hWork').trim();
+ if(!work)return alert('Bitte die ausgeführten Arbeiten beschreiben.');
+
+ const button=document.querySelector('#history .card button');
+ button.disabled=true;
+ button.textContent='Fotos werden verarbeitet ...';
+
+ try{
+  const beforePhotos=await collectPhotos('beforeCamera','beforeGallery');
+  const afterPhotos=await collectPhotos('afterCamera','afterGallery');
+
+  const entry={
+   id:makeId(),device:did,date:val('hDate')||today(),
+   type:val('hType'),work,parts:val('hParts'),
+   hours:val('hHours'),machineHours:val('hMachineHours'),
+   next:val('hNext'),
+   beforePhotos,afterPhotos,photos:[]
+  };
+
+  const d=getDevice(did);
+  if(!d)throw new Error('Gerät nicht gefunden.');
+
+  db.history.push(entry);
   d.last=entry.date;
   if(entry.next)d.next=entry.next;
   if(entry.machineHours)d.hours=entry.machineHours;
- }
- saveDB();
 
- ['hWork','hParts','hHours','hMachineHours','hNext'].forEach(x=>set(x,''));
- $('hPhotos').value='';
- alert('Werkstattarbeit wurde in der Gerätehistorie gespeichert.');
- if(currentDevice===did)openDeviceDetail(did);
+  if(!saveDB()){
+   db.history.pop();
+   return;
+  }
+
+  ['hWork','hParts','hHours','hMachineHours','hNext',
+   'beforeCamera','beforeGallery','afterCamera','afterGallery'
+  ].forEach(x=>set(x,''));
+
+  set('hDate',today());
+  alert('Werkstattarbeit und Fotos wurden gespeichert.');
+  openDeviceDetail(did);
+
+ }catch(e){
+  alert('Fehler beim Verarbeiten der Fotos: '+e.message);
+ }finally{
+  button.disabled=false;
+  button.textContent='Eintrag speichern';
+ }
+}
+
+/* HISTORIE ANZEIGEN */
+function photoSection(title,photos){
+ if(!photos||!photos.length)return '';
+ return `
+ <p class="tag">${title}</p>
+ <div class="photo-grid">
+ ${photos.map(p=>`<img src="${p}" alt="${title}" loading="lazy">`).join('')}
+ </div>`;
 }
 function historyCard(h){
+ const before=h.beforePhotos||[];
+ const after=h.afterPhotos||[];
+ const old=h.photos||[];
+
  return `
  <div class="entry">
   <div class="tag">${esc(h.date)} · ${esc(h.type)}</div>
   <h3>${esc(h.work)}</h3>
-  ${h.parts?'<p><b>Ersatzteile:</b> '+esc(h.parts)+'</p>':''}
-  ${h.hours?'<p class="muted">Arbeitszeit: '+esc(h.hours)+' Stunden</p>':''}
-  ${h.machineHours?'<p class="muted">Betriebsstunden: '+esc(h.machineHours)+'</p>':''}
-  ${h.next?'<p class="tag">Nächste Wartung: '+esc(h.next)+'</p>':''}
-  ${h.photos?.length?'<div class="photo-grid">'+h.photos.map(p=>`<img src="${p}" alt="Werkstattfoto">`).join('')+'</div>':''}
+  ${h.parts?`<p><b>Ersatzteile:</b> ${esc(h.parts)}</p>`:''}
+  ${h.hours?`<p class="muted">Arbeitszeit: ${esc(h.hours)} Stunden</p>`:''}
+  ${h.machineHours?`<p class="muted">Betriebsstunden: ${esc(h.machineHours)}</p>`:''}
+  ${h.next?`<p class="tag">Nächste Wartung: ${esc(h.next)}</p>`:''}
+  ${photoSection('VORHER – ZUSTAND / SCHADEN',before)}
+  ${photoSection('NACHHER – REPARATUR / ERGEBNIS',after)}
+  ${photoSection('FOTOS',old)}
  </div>`;
 }
 function renderHistory(){
- $('hDevice').innerHTML=db.devices.map(d=>
-  `<option value="${d.id}">${esc(customerName(d.customer))} – ${esc(d.brand)} ${esc(d.model)}</option>`
- ).join('');
- let entries=[...db.history].sort((a,b)=>b.date.localeCompare(a.date));
+ renderDeviceOptions();
+ const entries=[...db.history].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+
  $('historyList').innerHTML=entries.map(h=>{
-  let d=getDevice(h.device);
+  const d=getDevice(h.device);
   return `
   <div class="card">
    <div class="tag">${esc(h.date)} · ${esc(h.type)}</div>
@@ -569,33 +674,30 @@ function renderHistory(){
 }
 
 /* WARTUNGEN */
-
 function maintenanceStatus(date){
  if(!date)return '';
  return date<today()?'ÜBERFÄLLIG':date===today()?'HEUTE FÄLLIG':'VORGESEHEN';
 }
 function renderMaintenance(){
- let list=db.devices.filter(d=>d.next).sort((a,b)=>a.next.localeCompare(b.next));
- $('maintenanceList').innerHTML=list.map(d=>{
-  let status=maintenanceStatus(d.next);
-  return `
-  <div class="card">
-   <div class="tag">${status}</div>
-   <h3>${esc(d.brand)} ${esc(d.model)}</h3>
-   <p>${esc(customerName(d.customer))}</p>
-   <p>Wartungstermin: <b>${esc(d.next)}</b></p>
-   <button class="small" onclick="openDeviceDetail('${d.id}')">Geräteakte öffnen</button>
-  </div>`;
- }).join('')||'<div class="empty">Keine Wartungstermine eingetragen.</div>';
+ const list=db.devices.filter(d=>d.next).sort((a,b)=>a.next.localeCompare(b.next));
+
+ $('maintenanceList').innerHTML=list.map(d=>`
+ <div class="card">
+  <div class="tag">${maintenanceStatus(d.next)}</div>
+  <h3>${esc(d.brand)} ${esc(d.model)}</h3>
+  <p>${esc(customerName(d.customer))}</p>
+  <p>Wartungstermin: <b>${esc(d.next)}</b></p>
+  <button class="small" onclick="openDeviceDetail('${d.id}')">Geräteakte öffnen</button>
+ </div>`).join('')||'<div class="empty">Keine Wartungstermine eingetragen.</div>';
 }
 
 /* DASHBOARD */
-
 function renderDashboard(){
  $('countCustomers').textContent=db.customers.length;
  $('countDevices').textContent=db.devices.length;
  $('countJobs').textContent=db.history.length;
- let due=db.devices.filter(d=>d.next&&d.next<=today());
+
+ const due=db.devices.filter(d=>d.next&&d.next<=today());
  $('countDue').textContent=due.length;
 
  $('dashboardDue').innerHTML=due.map(d=>`
@@ -606,32 +708,31 @@ function renderDashboard(){
  </div>`).join('')||'<div class="empty">Aktuell keine fälligen Wartungen.</div>';
 
  $('dashboardHistory').innerHTML=[...db.history]
- .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4)
+ .sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,4)
  .map(h=>{
-  let d=getDevice(h.device);
+  const d=getDevice(h.device);
   return `<div class="entry">
    <strong>${esc(h.type)}</strong>
    <p>${esc(d?.brand||'')} ${esc(d?.model||'')}</p>
    <p class="muted">${esc(h.date)} · ${esc(h.work)}</p>
   </div>`;
- }).join('')||'<div class="empty">Noch keine Werkstattarbeiten.</div>';
+ }).join('')||'<div class="empty">Noch keine Arbeiten dokumentiert.</div>';
 }
 
-/* AKTUALISIERUNG */
-
+/* AKTUALISIEREN */
 function refresh(){
  renderDashboard();
  renderCustomers();
  renderDevices();
  renderHistory();
  renderMaintenance();
+
  if(currentPage==='deviceDetail'&&currentDevice){
-  let d=getDevice(currentDevice);
-  if(d)openDeviceDetail(currentDevice);
+  renderDeviceDetail();
  }
 }
 
-$('hDate').value=today();
+set('hDate',today());
 refresh();
 </script>
 </body>
