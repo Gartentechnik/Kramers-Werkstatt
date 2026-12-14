@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17221b">
+<title>Kramers Werkstatt</title>
+<style>
+:root {
+  --bg:#111713; --panel:#1c2720; --green:#57966a;
+  --light:#a7d6ae; --text:#f1f5f1; --muted:#a0afa3;
+  --border:#34463a; --red:#dc7777;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;padding-bottom:85px
+}
+header{
+ background:#19251d;padding:20px 17px;
+ border-bottom:1px solid var(--border);
+ position:sticky;top:0;z-index:5
+}
+.brand{font-size:23px;font-weight:bold;letter-spacing:1px}
+.brand span{color:var(--light)}
+header small{color:var(--muted)}
+main{padding:17px;max-width:850px;margin:auto}
+h2{font-size:21px;margin:12px 0}
+h3{margin:0 0 12px}
+.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat,.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:15px;margin-bottom:12px
+}
+.stat strong{display:block;font-size:26px;color:var(--light);margin-top:8px}
+button{
+ background:var(--green);color:white;border:0;border-radius:9px;
+ padding:12px 15px;font-size:14px;font-weight:bold;cursor:pointer
+}
+button.secondary{background:#34463a}
+button.danger{background:#743c3c}
+button.small{padding:8px 10px;font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+input,select,textarea{
+ width:100%;padding:12px;margin:6px 0 13px;
+ background:#111a14;border:1px solid var(--border);
+ border-radius:8px;color:white;font-size:15px
+}
+label{font-size:13px;color:var(--light)}
+textarea{min-height:85px;resize:vertical}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ display:flex;justify-content:space-around;
+ background:#19251d;border-top:1px solid var(--border);
+ padding:9px 3px calc(9px + env(safe-area-inset-bottom));
+ z-index:10
+}
+nav button{
+ background:transparent;color:var(--muted);
+ padding:8px 5px;font-size:11px;flex:1
+}
+nav button.active{color:var(--light);background:#293b2e}
+nav span{display:block;font-size:20px;margin-bottom:3px}
+.hidden{display:none!important}
+.entry{border-left:3px solid var(--green);padding:10px 12px;margin:12px 0;background:#202c24;border-radius:5px}
+.photo{width:100%;max-height:220px;object-fit:cover;border-radius:9px;margin-top:8px}
+.tag{color:var(--light);font-size:12px}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--border);margin:15px 0}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">KRAMERS <span>GARTENTECHNIK</span></div>
+ <small>DIGITALE WERKSTATTVERWALTUNG</small>
+</header>
+
+<main>
+<section id="dashboard">
+ <h2>Werkstatt-Dashboard</h2>
+ <p class="muted">Willkommen in deiner digitalen Werkstatt.</p>
+ <div class="stats">
+  <div class="stat">Kunden<strong id="countCustomers">0</strong></div>
+  <div class="stat">Geräte<strong id="countDevices">0</strong></div>
+  <div class="stat">Wartungen fällig<strong id="countDue">0</strong></div>
+  <div class="stat">Dokumentierte Arbeiten<strong id="countJobs">0</strong></div>
+ </div>
+ <h2>Werkstatt</h2>
+ <div class="card">
+  <h3>Schnellzugriff</h3>
+  <div class="actions">
+   <button onclick="showPage('customers')">+ Kunde anlegen</button>
+   <button class="secondary" onclick="showPage('devices')">+ Gerät ansehen</button>
+  </div>
+ </div>
+ <h2>Anstehende Wartungen</h2>
+ <div id="dashboardDue"></div>
+</section>
+
+<section id="customers" class="hidden">
+ <h2>Kundenverwaltung</h2>
+ <input id="customerSearch" placeholder="Kunden suchen..." oninput="renderCustomers()">
+ <button onclick="openCustomerForm()">+ Neuen Kunden anlegen</button>
+ <div id="customerForm" class="card hidden">
+  <h3>Neuer Kunde</h3>
+  <input id="cName" placeholder="Vor- und Nachname *">
+  <input id="cPhone" placeholder="Telefon">
+  <input id="cEmail" type="email" placeholder="E-Mail">
+  <input id="cAddress" placeholder="Straße und Hausnummer">
+  <input id="cCity" placeholder="PLZ und Ort">
+  <textarea id="cNotes" placeholder="Notizen"></textarea>
+  <div class="actions">
+   <button onclick="saveCustomer()">Speichern</button>
+   <button class="secondary" onclick="closeCustomerForm()">Abbrechen</button>
+  </div>
+ </div>
+ <div id="customerList"></div>
+</section>
+
+<section id="devices" class="hidden">
+ <h2>Geräteverwaltung</h2>
+ <input id="deviceSearch" placeholder="Modell oder Seriennummer suchen..." oninput="renderDevices()">
+ <button onclick="openDeviceForm()">+ Neues Gerät anlegen</button>
+ <div id="deviceForm" class="card hidden">
+  <h3>Gerät hinzufügen</h3>
+  <label>Kunde *</label>
+  <select id="dCustomer"></select>
+  <label>Geräteart</label>
+  <select id="dType">
+   <option>Mähroboter</option><option>Rasenmäher</option>
+   <option>Motorsäge</option><option>Freischneider</option>
+   <option>Heckenschere</option><option>Aufsitzmäher</option>
+   <option>Sonstiges</option>
+  </select>
+  <input id="dBrand" placeholder="Hersteller">
+  <input id="dModel" placeholder="Modell">
+  <input id="dSerial" placeholder="Seriennummer">
+  <label>Kaufdatum</label>
+  <input id="dPurchase" type="date">
+  <label>Letzte Wartung</label>
+  <input id="dLast" type="date">
+  <label>Nächste Wartung</label>
+  <input id="dNext" type="date">
+  <textarea id="dNotes" placeholder="Geräte-Notizen"></textarea>
+  <div class="actions">
+   <button onclick="saveDevice()">Gerät speichern</button>
+   <button class="secondary" onclick="closeDeviceForm()">Abbrechen</button>
+  </div>
+ </div>
+ <div id="deviceList"></div>
+</section>
+
+<section id="history" class="hidden">
+ <h2>Reparatur & Wartung</h2>
+ <p class="muted">Alle Arbeiten einem Gerät zuordnen und dauerhaft dokumentieren.</p>
+ <div class="card">
+  <h3>Arbeit dokumentieren</h3>
+  <label>Gerät auswählen *</label>
+  <select id="hDevice"></select>
+  <label>Datum</label>
+  <input id="hDate" type="date">
+  <label>Art der Arbeit</label>
+  <select id="hType">
+   <option>Jahreswartung</option><option>Reparatur</option>
+   <option>Inspektion</option><option>Garantiearbeit</option>
+   <option>Fehlerdiagnose</option><option>Sonstige Arbeit</option>
+  </select>
+  <textarea id="hWork" placeholder="Was wurde gemacht?"></textarea>
+  <textarea id="hParts" placeholder="Verbaute Ersatzteile"></textarea>
+  <input id="hHours" type="number" step="0.1" min="0" placeholder="Arbeitszeit in Stunden">
+  <label>Nächste Wartung</label>
+  <input id="hNext" type="date">
+  <label>Fotos hinzufügen</label>
+  <input id="hPhotos" type="file" accept="image/*" multiple>
+  <div class="actions">
+   <button onclick="saveHistory()">Eintrag speichern</button>
+  </div>
+ </div>
+ <div id="historyList"></div>
+</section>
+
+<section id="maintenance" class="hidden">
+ <h2>Wartungsplanung</h2>
+ <p class="muted">Fällige und bevorstehende Wartungen aller Geräte.</p>
+ <div id="maintenanceList"></div>
+</section>
+</main>
+
+<nav>
+ <button class="active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>Start</button>
+ <button data-page="customers" onclick="showPage('customers')"><span>♙</span>Kunden</button>
+ <button data-page="devices" onclick="showPage('devices')"><span>⚙</span>Geräte</button>
+ <button data-page="history" onclick="showPage('history')"><span>▤</span>Historie</button>
+ <button data-page="maintenance" onclick="showPage('maintenance')"><span>◷</span>Wartung</button>
+</nav>
+
+<script>
+const KEY='kramersWerkstatt_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"devices":[],"history":[]}');
+let page='dashboard';
+
+function saveDB(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ refresh();
+}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s=''){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showPage(p){
+ page=p;
+ document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(p).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+ refresh();
+}
+function openCustomerForm(){
+ document.getElementById('customerForm').classList.remove('hidden');
+}
+function closeCustomerForm(){
+ document.getElementById('customerForm').classList.add('hidden');
+}
+function saveCustomer(){
+ let name=cName.value.trim();
+ if(!name)return alert('Bitte einen Kundennamen eingeben.');
+ db.customers.push({id:id(),name,phone:cPhone.value,email:cEmail.value,address:cAddress.value,city:cCity.value,notes:cNotes.value});
+ ['cName','cPhone','cEmail','cAddress','cCity','cNotes'].forEach(x=>document.getElementById(x).value='');
+ closeCustomerForm();saveDB();
+}
+function customerName(cid){
+ return db.customers.find(x=>x.id===cid)?.name||'Unbekannter Kunde';
+}
+function renderCustomers(){
+ let q=document.getElementById('customerSearch').value.toLowerCase();
+ let list=db.customers.filter(c=>(c.name+' '+c.phone+' '+c.city).toLowerCase().includes(q));
+ customerList.innerHTML=list.map(c=>`
+ <div class="card">
+ <h3>${esc(c.name)}</h3>
+ <div class="muted">${esc(c.address)} ${esc(c.city)}</div>
+ <p>${esc(c.phone)} ${esc(c.email)}</p>
+ <p class="muted">${db.devices.filter(d=>d.customer===c.id).length} Geräte</p>
+ <div class="actions">
+ <button class="small" onclick="showCustomerDevices('${c.id}')">Geräte ansehen</button>
+ <button class="small secondary" onclick="editCustomer('${c.id}')">Bearbeiten</button>
+ </div></div>`).join('')||'<div class="empty">Noch keine Kunden vorhanden.</div>';
+}
+function editCustomer(cid){
+ let c=db.customers.find(x=>x.id===cid);
+ let name=prompt('Kundenname:',c.name);if(name===null)return;
+ c.name=name.trim()||c.name;
+ c.phone=prompt('Telefon:',c.phone)||c.phone;
+ c.email=prompt('E-Mail:',c.email)||c.email;
+ saveDB();
+}
+function showCustomerDevices(cid){
+ showPage('devices');
+ deviceSearch.value=customerName(cid);
+ renderDevices();
+}
+function openDeviceForm(){
+ if(!db.customers.length)return alert('Bitte zuerst einen Kunden anlegen.');
+ dCustomer.innerHTML=db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+ deviceForm.classList.remove('hidden');
+}
+function closeDeviceForm(){deviceForm.classList.add('hidden')}
+function saveDevice(){
+ if(!dCustomer.value)return alert('Bitte einen Kunden auswählen.');
+ if(!dModel.value.trim()&&!dSerial.value.trim())return alert('Bitte Modell oder Seriennummer eingeben.');
+ db.devices.push({
+ id:id(),customer:dCustomer.value,type:dType.value,brand:dBrand.value,
+ model:dModel.value,serial:dSerial.value,purchase:dPurchase.value,
+ last:dLast.value,next:dNext.value,notes:dNotes.value
+ });
+ ['dBrand','dModel','dSerial','dPurchase','dLast','dNext','dNotes'].forEach(x=>document.getElementById(x).value='');
+ closeDeviceForm();saveDB();
+}
+function renderDevices(){
+ let q=deviceSearch.value.toLowerCase();
+ let list=db.devices.filter(d=>(d.brand+' '+d.model+' '+d.serial+' '+customerName(d.customer)).toLowerCase().includes(q));
+ deviceList.innerHTML=list.map(d=>`
+ <div class="card">
+ <div class="tag">${esc(d.type)} · ${esc(customerName(d.customer))}</div>
+ <h3>${esc(d.brand)} ${esc(d.model)}</h3>
+ <p class="muted">Seriennummer: ${esc(d.serial||'Nicht angegeben')}</p>
+ <p class="muted">Nächste Wartung: ${esc(d.next||'Nicht festgelegt')}</p>
+ <div class="actions">
+ <button class="small" onclick="showDeviceHistory('${d.id}')">Gerätehistorie</button>
+ <button class="small secondary" onclick="editDevice('${d.id}')">Bearbeiten</button>
+ </div></div>`).join('')||'<div class="empty">Keine Geräte gefunden.</div>';
+}
+function editDevice(did){
+ let d=db.devices.find(x=>x.id===did);
+ let next=prompt('Nächste Wartung (JJJJ-MM-TT):',d.next||'');
+ if(next===null)return;
+ d.next=next;saveDB();
+}
+function showDeviceHistory(did){
+ showPage('history');
+ hDevice.value=did;
+ renderHistory();
+}
+async function compressPhoto(file){
+ return new Promise(resolve=>{
+  let reader=new FileReader();
+  reader.onload=e=>{
+   let img=new Image();
+   img.onload=()=>{
+    let scale=Math.min(1,1000/Math.max(img.width,img.height));
+    let canvas=document.createElement('canvas');
+    canvas.width=img.width*scale;canvas.height=img.height*scale;
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL('image/jpeg',.65));
+   };
+   img.onerror=()=>resolve(null);
+   img.src=e.target.result;
+  };
+  reader.onerror=()=>resolve(null);
+  reader.readAsDataURL(file);
+ });
+}
+async function saveHistory(){
+ if(!hDevice.value)return alert('Bitte ein Gerät auswählen.');
+ let work=hWork.value.trim();
+ if(!work)return alert('Bitte die ausgeführten Arbeiten beschreiben.');
+ let files=Array.from(hPhotos.files).slice(0,4);
+ let photos=[];
+ for(let f of files){let p=await compressPhoto(f);if(p)photos.push(p)}
+ db.history.push({
+ id:id(),device:hDevice.value,date:hDate.value||today(),
+ type:hType.value,work,parts:hParts.value,hours:hHours.value,
+ next:hNext.value,photos
+ });
+ let device=db.devices.find(d=>d.id===hDevice.value);
+ if(device){
+  device.last=hDate.value||today();
+  if(hNext.value)device.next=hNext.value;
+ }
+ ['hWork','hParts','hHours','hNext'].forEach(x=>document.getElementById(x).value='');
+ hPhotos.value='';
+ saveDB();
+ alert('Werkstatteintrag wurde gespeichert.');
+}
+function renderHistory(){
+ hDevice.innerHTML=db.devices.map(d=>`<option value="${d.id}">${esc(customerName(d.customer))} – ${esc(d.brand)} ${esc(d.model)}</option>`).join('');
+ let entries=[...db.history].sort((a,b)=>b.date.localeCompare(a.date));
+ historyList.innerHTML=entries.map(h=>{
+  let d=db.devices.find(x=>x.id===h.device);
+  return `<div class="card">
+  <div class="tag">${esc(h.date)} · ${esc(h.type)}</div>
+  <h3>${d?esc(d.brand+' '+d.model):'Gelöschtes Gerät'}</h3>
+  <p class="muted">${d?esc(customerName(d.customer)):''}</p>
+  <p>${esc(h.work)}</p>
+  ${h.parts?'<p class="muted">Ersatzteile: '+esc(h.parts)+'</p>':''}
+  ${h.hours?'<p class="muted">Arbeitszeit: '+esc(h.hours)+' Stunden</p>':''}
+  ${h.next?'<p class="tag">Nächste Wartung: '+esc(h.next)+'</p>':''}
+  ${h.photos.map(p=>'<img class="photo" src="'+p+'" alt="Werkstattfoto">').join('')}
+  </div>`;
+ }).join('')||'<div class="empty">Noch keine Arbeiten dokumentiert.</div>';
+}
+function renderMaintenance(){
+ let list=db.devices.filter(d=>d.next).sort((a,b)=>a.next.localeCompare(b.next));
+ maintenanceList.innerHTML=list.map(d=>{
+  let overdue=d.next<today();
+  return `<div class="card">
+  <div class="tag">${overdue?'ÜBERFÄLLIG':'VORGESEHEN'}</div>
+  <h3>${esc(d.brand)} ${esc(d.model)}</h3>
+  <p>${esc(customerName(d.customer))}</p>
+  <p class="${overdue?'':'muted'}">Wartung: ${esc(d.next)}</p>
+  </div>`;
+ }).join('')||'<div class="empty">Keine Wartungstermine eingetragen.</div>';
+}
+function renderDashboard(){
+ countCustomers.textContent=db.customers.length;
+ countDevices.textContent=db.devices.length;
+ countJobs.textContent=db.history.length;
+ let due=db.devices.filter(d=>d.next&&d.next<=today());
+ countDue.textContent=due.length;
+ dashboardDue.innerHTML=due.map(d=>`
+ <div class="entry">
+ <strong>${esc(d.brand)} ${esc(d.model)}</strong>
+ <p class="muted">${esc(customerName(d.customer))} · ${esc(d.next)}</p>
+ </div>`).join('')||'<div class="empty">Aktuell keine fälligen Wartungen.</div>';
+}
+function refresh(){
+ renderDashboard();renderCustomers();renderDevices();
+ renderHistory();renderMaintenance();
+}
+hDate.value=today();
+refresh();
+</script>
+</body>
+</html>
